@@ -46,10 +46,6 @@
                 <Border Width="24" Height="24" CornerRadius="12" BorderBrush="#FF333333" BorderThickness="1.5" Background="White">
                     <TextBlock Text="?" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
-                <Border Background="#FFEEEEEE" BorderBrush="#FFCCCCCC" BorderThickness="1" 
-                        CornerRadius="6" Padding="8,4" Margin="8,0,0,0">
-                    <TextBlock Text="Introduzca sus credenciales de recepcionista." FontSize="11" Foreground="#FF444444"/>
-                </Border>
             </StackPanel>
 
             <!-- Botones Salir e Iniciar Sesión -->

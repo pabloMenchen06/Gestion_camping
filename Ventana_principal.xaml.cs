@@ -1,8 +1,9 @@
-﻿using Gestion_camping;
-using Gestion_camping.Dominio;
+﻿using Gestion_camping.Dominio;
+using Gestion_camping;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -14,9 +15,13 @@ namespace Gestion_camping {
         private ObservableCollection<Empleado> listaEmpleados = new ObservableCollection<Empleado>();
         private bool esNuevoEmpleado = false;
 
+        private ObservableCollection<Reserva> listaReservas = new ObservableCollection<Reserva>();
+        private bool esNuevaReserva = false;
+
         public Ventana_principal() {
             InitializeComponent();
             CargarResumenHoy();
+            CargarReservasIniciales();
             CargarEmpleadosIniciales();
         }
 
@@ -81,6 +86,234 @@ namespace Gestion_camping {
                 MainWindow login = new MainWindow();
                 login.Show();
                 this.Close();
+            }
+        }
+
+        // ================= GESTIÓN DE RESERVAS Y ESTANCIAS (PESTAÑA 2) =================
+        private void CargarReservasIniciales() {
+            string rutaFichero = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Datos", "reservas.txt");
+
+            if (File.Exists(rutaFichero)) {
+                foreach (string linea in File.ReadAllLines(rutaFichero)) {
+                    if (string.IsNullOrWhiteSpace(linea)) continue;
+                    string[] p = linea.Split(';');
+                    if (p.Length >= 12) {
+                        DateTime.TryParse(p[5], out DateTime entrada);
+                        DateTime.TryParse(p[6], out DateTime salida);
+                        int.TryParse(p[7], out int adultos);
+                        int.TryParse(p[8], out int ninos);
+                        double.TryParse(p[10], NumberStyles.Any, CultureInfo.InvariantCulture, out double importe);
+
+                        listaReservas.Add(new Reserva {
+                            Id = p[0],
+                            ClienteNombre = p[1],
+                            ClienteDni = p[2],
+                            ClienteTelefono = p[3],
+                            Alojamiento = p[4],
+                            FechaEntrada = entrada == DateTime.MinValue ? DateTime.Today : entrada,
+                            FechaSalida = salida == DateTime.MinValue ? DateTime.Today.AddDays(2) : salida,
+                            Adultos = adultos,
+                            Ninos = ninos,
+                            Estado = p[9],
+                            ImporteTotal = importe,
+                            Observaciones = p[11].Replace("|", "\n")
+                        });
+                    }
+                }
+            }
+
+            dgReservas.ItemsSource = listaReservas;
+            if (listaReservas.Count > 0) dgReservas.SelectedIndex = 0;
+        }
+
+        private void dgReservas_SelectionChanged(object sender, SelectionChangedEventArgs e) {
+            Reserva res = dgReservas.SelectedItem as Reserva;
+            if (res != null) {
+                esNuevaReserva = false;
+                gbFichaReserva.Header = "Detalle de Reserva Seleccionada: " + res.Id;
+                btnEliminarReserva.Content = "🗑️ Eliminar " + res.Id;
+                btnEliminarReserva.IsEnabled = true;
+
+                txtResClienteNombre.Text = res.ClienteNombre;
+                txtResClienteDni.Text = res.ClienteDni;
+                txtResClienteTelefono.Text = res.ClienteTelefono;
+                cbResAlojamiento.Text = res.Alojamiento;
+                dpResEntrada.SelectedDate = res.FechaEntrada;
+                dpResSalida.SelectedDate = res.FechaSalida;
+                txtResAdultos.Text = res.Adultos.ToString();
+                txtResNinos.Text = res.Ninos.ToString();
+                txtResImporte.Text = res.ImporteTotal.ToString("0.00", CultureInfo.InvariantCulture);
+                txtResObservaciones.Text = res.Observaciones;
+
+                // Seleccionar estado en ComboBox
+                foreach (ComboBoxItem item in cbResEstado.Items) {
+                    if (item.Content.ToString() == res.Estado) {
+                        cbResEstado.SelectedItem = item;
+                        break;
+                    }
+                }
+
+                ActualizarBotonCheckInOut(res.Estado);
+            }
+        }
+
+        private void ActualizarBotonCheckInOut(string estado) {
+            if (estado == "Confirmada") {
+                btnCheckInOut.Content = "✅ Registrar Check-in";
+                btnCheckInOut.IsEnabled = true;
+            } else if (estado == "En curso (Check-in)") {
+                btnCheckInOut.Content = "🏁 Registrar Check-out";
+                btnCheckInOut.IsEnabled = true;
+            } else {
+                btnCheckInOut.Content = "Estancia Cerrada";
+                btnCheckInOut.IsEnabled = false;
+            }
+        }
+
+        private void FiltroReservas_Changed(object sender, EventArgs e) {
+            if (dgReservas == null) return;
+
+            string texto = txtBuscarReserva.Text.Trim().ToLower();
+            string estadoSeleccionado = (cbFiltroEstadoReserva.SelectedItem as ComboBoxItem)?.Content.ToString();
+
+            var filtradas = listaReservas.Where(r =>
+                (string.IsNullOrEmpty(texto) ||
+                 r.ClienteNombre.ToLower().Contains(texto) ||
+                 r.Alojamiento.ToLower().Contains(texto) ||
+                 r.Id.ToLower().Contains(texto)) &&
+                (estadoSeleccionado == "Estado: Todos" || r.Estado == estadoSeleccionado)
+            ).ToList();
+
+            dgReservas.ItemsSource = filtradas;
+        }
+
+        private void btnNuevaReserva_Click(object sender, RoutedEventArgs e) {
+            esNuevaReserva = true;
+            dgReservas.SelectedItem = null;
+            gbFichaReserva.Header = "Nueva Reserva";
+            btnEliminarReserva.IsEnabled = false;
+            btnCheckInOut.IsEnabled = false;
+
+            txtResClienteNombre.Clear();
+            txtResClienteDni.Clear();
+            txtResClienteTelefono.Clear();
+            cbResAlojamiento.SelectedIndex = 0;
+            dpResEntrada.SelectedDate = DateTime.Today;
+            dpResSalida.SelectedDate = DateTime.Today.AddDays(2);
+            txtResAdultos.Text = "2";
+            txtResNinos.Text = "0";
+            cbResEstado.SelectedIndex = 0;
+            txtResImporte.Text = "0.00";
+            txtResObservaciones.Clear();
+            txtResClienteNombre.Focus();
+        }
+
+        private void btnGuardarReserva_Click(object sender, RoutedEventArgs e) {
+            if (string.IsNullOrWhiteSpace(txtResClienteNombre.Text) ||
+                string.IsNullOrWhiteSpace(txtResClienteDni.Text) ||
+                string.IsNullOrWhiteSpace(txtResClienteTelefono.Text) ||
+                string.IsNullOrWhiteSpace(cbResAlojamiento.Text) ||
+                dpResEntrada.SelectedDate == null ||
+                dpResSalida.SelectedDate == null) {
+                MessageBox.Show("Por favor, rellena todos los campos obligatorios (*).", "Campos incompletos", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (dpResSalida.SelectedDate < dpResEntrada.SelectedDate) {
+                MessageBox.Show("La fecha de salida no puede ser anterior a la de entrada.", "Fechas incorrectas", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            int.TryParse(txtResAdultos.Text, out int adultos);
+            int.TryParse(txtResNinos.Text, out int ninos);
+            double.TryParse(txtResImporte.Text.Replace(",", "."), NumberStyles.Any, CultureInfo.InvariantCulture, out double importe);
+            string estado = (cbResEstado.SelectedItem as ComboBoxItem)?.Content.ToString() ?? "Confirmada";
+
+            if (esNuevaReserva) {
+                string nuevoId = "R-" + (listaReservas.Count + 1).ToString("D2");
+                Reserva nueva = new Reserva {
+                    Id = nuevoId,
+                    ClienteNombre = txtResClienteNombre.Text.Trim(),
+                    ClienteDni = txtResClienteDni.Text.Trim(),
+                    ClienteTelefono = txtResClienteTelefono.Text.Trim(),
+                    Alojamiento = cbResAlojamiento.Text.Trim(),
+                    FechaEntrada = dpResEntrada.SelectedDate.Value,
+                    FechaSalida = dpResSalida.SelectedDate.Value,
+                    Adultos = adultos,
+                    Ninos = ninos,
+                    Estado = estado,
+                    ImporteTotal = importe,
+                    Observaciones = txtResObservaciones.Text
+                };
+                listaReservas.Add(nueva);
+                dgReservas.ItemsSource = null;
+                dgReservas.ItemsSource = listaReservas;
+                dgReservas.SelectedItem = nueva;
+                MessageBox.Show("Reserva " + nuevoId + " registrada correctamente.", "Guardado", MessageBoxButton.OK, MessageBoxImage.Information);
+            } else {
+                Reserva actual = dgReservas.SelectedItem as Reserva;
+                if (actual != null) {
+                    actual.ClienteNombre = txtResClienteNombre.Text.Trim();
+                    actual.ClienteDni = txtResClienteDni.Text.Trim();
+                    actual.ClienteTelefono = txtResClienteTelefono.Text.Trim();
+                    actual.Alojamiento = cbResAlojamiento.Text.Trim();
+                    actual.FechaEntrada = dpResEntrada.SelectedDate.Value;
+                    actual.FechaSalida = dpResSalida.SelectedDate.Value;
+                    actual.Adultos = adultos;
+                    actual.Ninos = ninos;
+                    actual.Estado = estado;
+                    actual.ImporteTotal = importe;
+                    actual.Observaciones = txtResObservaciones.Text;
+
+                    dgReservas.Items.Refresh();
+                    ActualizarBotonCheckInOut(actual.Estado);
+                    MessageBox.Show("Cambios guardados en la reserva " + actual.Id + ".", "Guardado", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+            }
+        }
+
+        private void btnCheckInOut_Click(object sender, RoutedEventArgs e) {
+            Reserva actual = dgReservas.SelectedItem as Reserva;
+            if (actual == null) return;
+
+            if (actual.Estado == "Confirmada") {
+                actual.Estado = "En curso (Check-in)";
+                cbResEstado.SelectedIndex = 1;
+                dgReservas.Items.Refresh();
+                ActualizarBotonCheckInOut(actual.Estado);
+                MessageBox.Show("Check-in registrado para " + actual.ClienteNombre + " (" + actual.Alojamiento + ").", "Check-in realizado", MessageBoxButton.OK, MessageBoxImage.Information);
+            } else if (actual.Estado == "En curso (Check-in)") {
+                actual.Estado = "Finalizada";
+                cbResEstado.SelectedIndex = 2;
+                dgReservas.Items.Refresh();
+                ActualizarBotonCheckInOut(actual.Estado);
+                MessageBox.Show("Check-out registrado. Estancia finalizada.", "Check-out realizado", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+        }
+
+        private void btnDescartarReserva_Click(object sender, RoutedEventArgs e) {
+            if (dgReservas.SelectedItem != null) {
+                dgReservas_SelectionChanged(null, null);
+            } else if (listaReservas.Count > 0) {
+                dgReservas.SelectedIndex = 0;
+            }
+        }
+
+        private void btnEliminarReserva_Click(object sender, RoutedEventArgs e) {
+            Reserva actual = dgReservas.SelectedItem as Reserva;
+            if (actual == null) return;
+
+            MessageBoxResult res = MessageBox.Show(
+                "¿Está seguro de que desea eliminar la reserva (" + actual.Id + " - " + actual.ClienteNombre + ")?\nEsta acción no se puede deshacer.",
+                "Confirmación de borrado",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+
+            if (res == MessageBoxResult.Yes) {
+                listaReservas.Remove(actual);
+                dgReservas.ItemsSource = null;
+                dgReservas.ItemsSource = listaReservas;
+                if (listaReservas.Count > 0) dgReservas.SelectedIndex = 0;
             }
         }
 
