@@ -1,0 +1,3 @@
+﻿E-01;Laura;Martínez;611222333;laura.m@ejemplo.com;Activo;Inglés (B2)|Francés (A2);Grado Superior TAFAD.|Curso de Primeros Auxilios y Socorrismo.;No disponible los fines de semana en horario de tarde.|Vacaciones solicitadas del 15 al 22 de Agosto.
+E-02;Carlos;Ruiz;644555666;carlos.r@ejemplo.com;Activo;Inglés (C1);Monitor de Tiempo Libre.|Guía de Montaña.;Sin restricciones.
+E-03;Ana;García;677888999;ana.g@ejemplo.com;Baja;Alemán (B1)|Inglés (B1);Animación Sociocultural.;Baja médica temporal.
