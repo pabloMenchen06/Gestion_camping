@@ -1,0 +1,3 @@
+﻿A-01;Ruta Senderismo;Adultos;E-01 Laura Martínez;10:00 - 13:30;Recepción;5;20;0.00;0.00;Ruta de senderismo guiada por los alrededores del parque nacional.|Dificultad media.;• Calzado cómodo/deportivo.|• Botella de agua.|• Protección solar.
+A-02;Taller Naturaleza;Niños;E-03 Ana García;12:00 - 13:30;Sala Multiusos;4;10;0.00;0.00;Manualidades y reconocimiento de flora y fauna local para los más pequeños.;• Ropa que se pueda manchar.
+A-03;Torneo Fútbol Sala;Todos;E-02 Carlos Ruiz;18:00 - 20:00;Pista Deportiva;8;20;0.00;0.00;Torneo amistoso por equipos en las pistas del camping.;• Ropa deportiva.|• Zapatillas de fútbol sala.

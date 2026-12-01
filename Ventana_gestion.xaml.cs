@@ -1,7 +1,4 @@
-﻿using Gestion_camping.Dominio;
-using Gestion_camping;
-using System;
-using System.Collections.Generic;
+﻿using System;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
@@ -9,72 +6,48 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using Gestion_camping.Dominio;
 
 namespace Gestion_camping {
-    public partial class Ventana_principal : Window {
+    public partial class Ventana_gestion : Window {
+        private string usuarioActual = "Empleado1";
+
         private ObservableCollection<Empleado> listaEmpleados = new ObservableCollection<Empleado>();
         private bool esNuevoEmpleado = false;
 
         private ObservableCollection<Reserva> listaReservas = new ObservableCollection<Reserva>();
         private bool esNuevaReserva = false;
 
-        public Ventana_principal() {
+        private ObservableCollection<Actividad> listaActividades = new ObservableCollection<Actividad>();
+        private bool esNuevaActividad = false;
+
+        public Ventana_gestion() {
             InitializeComponent();
-            CargarResumenHoy();
             CargarReservasIniciales();
             CargarEmpleadosIniciales();
+            CargarActividadesIniciales();
         }
 
-        public Ventana_principal(string nombreUsuario) : this() {
+        public Ventana_gestion(string nombreUsuario, int indicePestana) : this() {
+            usuarioActual = nombreUsuario;
             txtUsuarioConectado.Text = nombreUsuario;
             txtFechaAcceso.Text = "Último acceso: " + DateTime.Now.ToString("dd/MM/yyyy - HH:mm") + "h";
-        }
-
-        // ================= NAVEGACIÓN ENTRE INICIO Y PESTAÑAS =================
-        private void IrAPestana(int indicePestana) {
-            pnlVistaInicio.Visibility = Visibility.Collapsed;
-            tcPestanas.Visibility = Visibility.Visible;
-            btnInicio.Visibility = Visibility.Visible;
             tcPestanas.SelectedIndex = indicePestana;
         }
 
-        private void MenuInicio_Alojamientos_Click(object sender, RoutedEventArgs e) { IrAPestana(0); }
-        private void MenuInicio_Reservas_Click(object sender, RoutedEventArgs e) { IrAPestana(1); }
-        private void MenuInicio_Empleados_Click(object sender, RoutedEventArgs e) { IrAPestana(2); }
-        private void MenuInicio_Actividades_Click(object sender, RoutedEventArgs e) { IrAPestana(3); }
-
         private void VolverAInicio_Click(object sender, RoutedEventArgs e) {
-            tcPestanas.Visibility = Visibility.Collapsed;
-            btnInicio.Visibility = Visibility.Collapsed;
-            pnlVistaInicio.Visibility = Visibility.Visible;
+            Ventana_inicio inicio = new Ventana_inicio(usuarioActual);
+            inicio.Show();
+            this.Close();
         }
 
         private void LogoInicio_MouseLeftButtonUp(object sender, MouseButtonEventArgs e) {
             VolverAInicio_Click(sender, e);
         }
 
-        // ================= DATOS DEL PANEL DE RESUMEN (INICIO) =================
-        private void CargarResumenHoy() {
-            dgResumenLlegadas.ItemsSource = new List<object>
-            {
-                new { Cliente = "Urko Pérez", Alojamiento = "Bungalow 3", Hora = "16:00" },
-                new { Cliente = "María Gómez", Alojamiento = "Parcela A12", Hora = "18:30" },
-                new { Cliente = "Luis Sánchez", Alojamiento = "Bungalow 1", Hora = "19:00" }
-            };
-
-            dgResumenActividades.ItemsSource = new List<object>
-            {
-                new { Hora = "10:00", Actividad = "Ruta Senderismo", Publico = "Adultos", Monitor = "Marcos P.", Plazas = "15/20", Lugar = "Recepción" },
-                new { Hora = "12:00", Actividad = "Taller Naturaleza", Publico = "Niños", Monitor = "Ana M.", Plazas = "10/10 (Lleno)", Lugar = "Sala Multiusos" },
-                new { Hora = "18:00", Actividad = "Torneo Fútbol Sala", Publico = "Todos", Monitor = "Pablo M.", Plazas = "12/20", Lugar = "Pista Deportiva" }
-            };
-        }
-
-        // ================= CABECERA (AYUDA Y SALIR) =================
         private void btnAyuda_Click(object sender, RoutedEventArgs e) {
             MessageBox.Show(
                 "Camping Las Lagunas - Panel de Gestión\n\n" +
-                "• Usa el menú lateral en Inicio o las pestañas superiores para navegar.\n" +
                 "• Pulsa '🏠 Inicio' o el logo superior izquierdo para volver al resumen diario.\n" +
                 "• Selecciona un registro en la lista izquierda para consultar o modificar sus datos.\n" +
                 "• Los campos marcados con (*) son obligatorios.",
@@ -91,7 +64,7 @@ namespace Gestion_camping {
 
         // ================= GESTIÓN DE RESERVAS Y ESTANCIAS (PESTAÑA 2) =================
         private void CargarReservasIniciales() {
-            string rutaFichero = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Datos", "reservas.txt");
+            string rutaFichero = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Datos", "Reservas.txt");
 
             if (File.Exists(rutaFichero)) {
                 foreach (string linea in File.ReadAllLines(rutaFichero)) {
@@ -145,7 +118,6 @@ namespace Gestion_camping {
                 txtResImporte.Text = res.ImporteTotal.ToString("0.00", CultureInfo.InvariantCulture);
                 txtResObservaciones.Text = res.Observaciones;
 
-                // Seleccionar estado en ComboBox
                 foreach (ComboBoxItem item in cbResEstado.Items) {
                     if (item.Content.ToString() == res.Estado) {
                         cbResEstado.SelectedItem = item;
@@ -319,7 +291,7 @@ namespace Gestion_camping {
 
         // ================= GESTIÓN DE EMPLEADOS (PESTAÑA 3) =================
         private void CargarEmpleadosIniciales() {
-            string rutaFichero = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Datos", "empleados.txt");
+            string rutaFichero = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Datos", "Empleados.txt");
 
             if (File.Exists(rutaFichero)) {
                 foreach (string linea in File.ReadAllLines(rutaFichero)) {
@@ -460,6 +432,188 @@ namespace Gestion_camping {
                 dgEmpleados.ItemsSource = null;
                 dgEmpleados.ItemsSource = listaEmpleados;
                 if (listaEmpleados.Count > 0) dgEmpleados.SelectedIndex = 0;
+            }
+        }
+
+        // ================= GESTIÓN DE ACTIVIDADES DE VERANO (PESTAÑA 4) =================
+        private void CargarActividadesIniciales() {
+            string rutaFichero = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Datos", "Actividades.txt");
+
+            if (File.Exists(rutaFichero)) {
+                foreach (string linea in File.ReadAllLines(rutaFichero)) {
+                    if (string.IsNullOrWhiteSpace(linea)) continue;
+                    string[] p = linea.Split(';');
+                    if (p.Length >= 12) {
+                        int.TryParse(p[6], out int cupoMin);
+                        int.TryParse(p[7], out int cupoMax);
+                        double.TryParse(p[8], NumberStyles.Any, CultureInfo.InvariantCulture, out double pHora);
+                        double.TryParse(p[9], NumberStyles.Any, CultureInfo.InvariantCulture, out double pMes);
+
+                        listaActividades.Add(new Actividad {
+                            Id = p[0],
+                            Nombre = p[1],
+                            Publico = p[2],
+                            Monitor = p[3],
+                            Horario = p[4],
+                            Ubicacion = p[5],
+                            CupoMin = cupoMin,
+                            CupoMax = cupoMax,
+                            PrecioHora = pHora,
+                            PrecioMes = pMes,
+                            Descripcion = p[10].Replace("|", "\n"),
+                            Materiales = p[11].Replace("|", "\n")
+                        });
+                    }
+                }
+            }
+
+            dgActividades.ItemsSource = listaActividades;
+            if (listaActividades.Count > 0) dgActividades.SelectedIndex = 0;
+        }
+
+        private void dgActividades_SelectionChanged(object sender, SelectionChangedEventArgs e) {
+            Actividad act = dgActividades.SelectedItem as Actividad;
+            if (act != null) {
+                esNuevaActividad = false;
+                gbFichaActividad.Header = "Ficha de actividad seleccionada: " + act.Id;
+                btnEliminarActividad.Content = "🗑️ Eliminar " + act.Id;
+                btnEliminarActividad.IsEnabled = true;
+
+                txtActNombre.Text = act.Nombre;
+                cbActMonitor.Text = act.Monitor;
+                txtActHorario.Text = act.Horario;
+                txtActUbicacion.Text = act.Ubicacion;
+                txtActCupoMin.Text = act.CupoMin.ToString();
+                txtActCupoMax.Text = act.CupoMax.ToString();
+                txtActPrecioHora.Text = act.PrecioHora.ToString("0.00", CultureInfo.InvariantCulture);
+                txtActPrecioMes.Text = act.PrecioMes.ToString("0.00", CultureInfo.InvariantCulture);
+                txtActDescripcion.Text = act.Descripcion;
+                txtActMateriales.Text = act.Materiales;
+
+                foreach (ComboBoxItem item in cbActPublico.Items) {
+                    if (item.Content.ToString() == act.Publico) {
+                        cbActPublico.SelectedItem = item;
+                        break;
+                    }
+                }
+            }
+        }
+
+        private void FiltroActividades_Changed(object sender, EventArgs e) {
+            if (dgActividades == null) return;
+
+            string texto = txtBuscarActividad.Text.Trim().ToLower();
+            string publicoSeleccionado = (cbFiltroPublicoActividad.SelectedItem as ComboBoxItem)?.Content.ToString();
+
+            var filtradas = listaActividades.Where(a =>
+                (string.IsNullOrEmpty(texto) ||
+                 a.Nombre.ToLower().Contains(texto) ||
+                 a.Ubicacion.ToLower().Contains(texto) ||
+                 a.Id.ToLower().Contains(texto)) &&
+                (publicoSeleccionado == "Público: Todos" || a.Publico == publicoSeleccionado)
+            ).ToList();
+
+            dgActividades.ItemsSource = filtradas;
+        }
+
+        private void btnNuevaActividad_Click(object sender, RoutedEventArgs e) {
+            esNuevaActividad = true;
+            dgActividades.SelectedItem = null;
+            gbFichaActividad.Header = "Nueva Actividad";
+            btnEliminarActividad.IsEnabled = false;
+
+            txtActNombre.Clear();
+            cbActPublico.SelectedIndex = 0;
+            cbActMonitor.SelectedIndex = 0;
+            txtActHorario.Clear();
+            txtActUbicacion.Clear();
+            txtActCupoMin.Text = "5";
+            txtActCupoMax.Text = "20";
+            txtActPrecioHora.Text = "0.00";
+            txtActPrecioMes.Text = "0.00";
+            txtActDescripcion.Clear();
+            txtActMateriales.Clear();
+            txtActNombre.Focus();
+        }
+
+        private void btnGuardarActividad_Click(object sender, RoutedEventArgs e) {
+            if (string.IsNullOrWhiteSpace(txtActNombre.Text) ||
+                string.IsNullOrWhiteSpace(txtActHorario.Text)) {
+                MessageBox.Show("Por favor, rellena todos los campos obligatorios (*).", "Campos incompletos", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            int.TryParse(txtActCupoMin.Text, out int cupoMin);
+            int.TryParse(txtActCupoMax.Text, out int cupoMax);
+            double.TryParse(txtActPrecioHora.Text.Replace(",", "."), NumberStyles.Any, CultureInfo.InvariantCulture, out double pHora);
+            double.TryParse(txtActPrecioMes.Text.Replace(",", "."), NumberStyles.Any, CultureInfo.InvariantCulture, out double pMes);
+            string publico = (cbActPublico.SelectedItem as ComboBoxItem)?.Content.ToString() ?? "Todos";
+
+            if (esNuevaActividad) {
+                string nuevoId = "A-" + (listaActividades.Count + 1).ToString("D2");
+                Actividad nueva = new Actividad {
+                    Id = nuevoId,
+                    Nombre = txtActNombre.Text.Trim(),
+                    Publico = publico,
+                    Monitor = cbActMonitor.Text.Trim(),
+                    Horario = txtActHorario.Text.Trim(),
+                    Ubicacion = txtActUbicacion.Text.Trim(),
+                    CupoMin = cupoMin,
+                    CupoMax = cupoMax,
+                    PrecioHora = pHora,
+                    PrecioMes = pMes,
+                    Descripcion = txtActDescripcion.Text,
+                    Materiales = txtActMateriales.Text
+                };
+                listaActividades.Add(nueva);
+                dgActividades.ItemsSource = null;
+                dgActividades.ItemsSource = listaActividades;
+                dgActividades.SelectedItem = nueva;
+                MessageBox.Show("Actividad " + nuevoId + " creada correctamente.", "Guardado", MessageBoxButton.OK, MessageBoxImage.Information);
+            } else {
+                Actividad actual = dgActividades.SelectedItem as Actividad;
+                if (actual != null) {
+                    actual.Nombre = txtActNombre.Text.Trim();
+                    actual.Publico = publico;
+                    actual.Monitor = cbActMonitor.Text.Trim();
+                    actual.Horario = txtActHorario.Text.Trim();
+                    actual.Ubicacion = txtActUbicacion.Text.Trim();
+                    actual.CupoMin = cupoMin;
+                    actual.CupoMax = cupoMax;
+                    actual.PrecioHora = pHora;
+                    actual.PrecioMes = pMes;
+                    actual.Descripcion = txtActDescripcion.Text;
+                    actual.Materiales = txtActMateriales.Text;
+
+                    dgActividades.Items.Refresh();
+                    MessageBox.Show("Cambios guardados en " + actual.Id + ".", "Guardado", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+            }
+        }
+
+        private void btnDescartarActividad_Click(object sender, RoutedEventArgs e) {
+            if (dgActividades.SelectedItem != null) {
+                dgActividades_SelectionChanged(null, null);
+            } else if (listaActividades.Count > 0) {
+                dgActividades.SelectedIndex = 0;
+            }
+        }
+
+        private void btnEliminarActividad_Click(object sender, RoutedEventArgs e) {
+            Actividad actual = dgActividades.SelectedItem as Actividad;
+            if (actual == null) return;
+
+            MessageBoxResult res = MessageBox.Show(
+                "¿Está seguro de que desea eliminar la actividad (" + actual.Id + " - " + actual.Nombre + ")?\nEsta acción no se puede deshacer.",
+                "Confirmación de borrado",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+
+            if (res == MessageBoxResult.Yes) {
+                listaActividades.Remove(actual);
+                dgActividades.ItemsSource = null;
+                dgActividades.ItemsSource = listaActividades;
+                if (listaActividades.Count > 0) dgActividades.SelectedIndex = 0;
             }
         }
     }

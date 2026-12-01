@@ -45,8 +45,8 @@ namespace Gestion_camping {
             passContrasena.BorderBrush = passOk ? Brushes.Green : Brushes.Red;
 
             if (usuarioOk && passOk) {
-                // Abrimos VentanaPrincipal pasando el usuario conectado
-                Ventana_principal principal = new Ventana_principal();
+                // Abrimos VentanaInicio pasando el usuario conectado
+                Ventana_inicio principal = new Ventana_inicio();
                 principal.Show();
                 this.Close();
             } else {

@@ -1,4 +1,4 @@
-﻿<Window x:Class="Gestion_camping.Ventana_principal"
+﻿<Window x:Class="Gestion_camping.Ventana_gestion"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Las Lagunas - Panel de Gestión" Height="680" Width="1120"
@@ -10,10 +10,9 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- ================= CABECERA COMÚN A TODA LA APP ================= -->
+        <!-- CABECERA CON BOTÓN INICIO -->
         <Border Grid.Row="0" Background="#FFEEEEEE" BorderBrush="#FFCCCCCC" BorderThickness="0,0,0,1.5" Padding="15,0">
             <DockPanel LastChildFill="False">
-                <!-- Izquierda: Logo + Camping Las Lagunas -->
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center"
                             Cursor="Hand" ToolTip="Volver a la pantalla de Inicio"
                             MouseLeftButtonUp="LogoInicio_MouseLeftButtonUp">
@@ -26,19 +25,18 @@
                     </StackPanel>
                 </StackPanel>
 
-                <!-- Derecha: Usuario + Inicio + Ayuda + Salir -->
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                     <Border Width="36" Height="36" CornerRadius="18" Background="White" BorderBrush="#FF888888" BorderThickness="1" Margin="0,0,10,0">
                         <TextBlock Text="👤" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <StackPanel VerticalAlignment="Center" Margin="0,0,25,0">
                         <TextBlock x:Name="txtUsuarioConectado" Text="Empleado1" FontWeight="Bold" FontSize="13"/>
-                        <TextBlock x:Name="txtFechaAcceso" Text="Último acceso: 01/12/2026 - 19:30h" FontSize="11" Foreground="#FF666666"/>
+                        <TextBlock x:Name="txtFechaAcceso" Text="Último acceso: 01/12/2026 - 20:00h" FontSize="11" Foreground="#FF666666"/>
                     </StackPanel>
 
                     <Button x:Name="btnInicio" Content="🏠 Inicio" Padding="12,6" Margin="0,0,10,0"
                             Background="White" BorderBrush="#FF666666" BorderThickness="1.2"
-                            FontWeight="SemiBold" Visibility="Collapsed" Click="VolverAInicio_Click"/>
+                            FontWeight="SemiBold" Click="VolverAInicio_Click"/>
 
                     <Button x:Name="btnAyuda" Content="❓ Ayuda" Padding="12,6" Margin="0,0,10,0"
                             Background="White" BorderBrush="#FF666666" BorderThickness="1.2"
@@ -51,124 +49,17 @@
             </DockPanel>
         </Border>
 
-        <!-- ================= VISTA 1: PANTALLA DE INICIO ================= -->
-        <Grid x:Name="pnlVistaInicio" Grid.Row="1" Background="White" Visibility="Visible">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="210"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
+        <!-- MENÚ DE PESTAÑAS -->
+        <TabControl x:Name="tcPestanas" Grid.Row="1" Margin="10" FontSize="13">
 
-            <!-- Menú Lateral Izquierdo -->
-            <Border Grid.Column="0" Background="#FFF8F9FA" BorderBrush="#FFCCCCCC" BorderThickness="0,0,1.5,0" Padding="10,15">
-                <StackPanel>
-                    <Button Content="ALOJAMIENTOS" Height="38" Margin="0,0,0,6" Background="White" BorderBrush="#FF888888" Click="MenuInicio_Alojamientos_Click"/>
-                    <Button Content="RESERVAS" Height="38" Margin="0,0,0,6" Background="White" BorderBrush="#FF888888" Click="MenuInicio_Reservas_Click"/>
-                    <Button Content="EMPLEADOS" Height="38" Margin="0,0,0,6" Background="White" BorderBrush="#FF888888" Click="MenuInicio_Empleados_Click"/>
-                    <Button Content="ACTIVIDADES" Height="38" Margin="0,0,0,6" Background="White" BorderBrush="#FF888888" Click="MenuInicio_Actividades_Click"/>
-                </StackPanel>
-            </Border>
-
-            <!-- Contenido Central: Panel de Resumen - Hoy -->
-            <Grid Grid.Column="1" Margin="25,20">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-
-                <TextBlock Grid.Row="0" Text="Panel de Resumen - Hoy" FontSize="22" FontWeight="Bold" Foreground="#FF222222" Margin="0,0,0,15"/>
-
-                <!-- Fila superior: Próximas Llegadas + Ocupación Actual -->
-                <Grid Grid.Row="1" Margin="0,0,0,15">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="55*"/>
-                        <ColumnDefinition Width="45*"/>
-                    </Grid.ColumnDefinitions>
-
-                    <!-- Cuadro Próximas Llegadas -->
-                    <GroupBox Grid.Column="0" Margin="0,0,15,0" Padding="10">
-                        <GroupBox.Header>
-                            <TextBlock Text="Próximas Llegadas" FontWeight="Bold" FontSize="14"/>
-                        </GroupBox.Header>
-                        <DataGrid x:Name="dgResumenLlegadas" AutoGenerateColumns="False" IsReadOnly="True"
-                                  AlternatingRowBackground="#FFF2F2F2" GridLinesVisibility="Vertical" FontSize="13">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="Cliente" Binding="{Binding Cliente}" Width="*"/>
-                                <DataGridTextColumn Header="Alojamiento" Binding="{Binding Alojamiento}" Width="120"/>
-                                <DataGridTextColumn Header="Hora Est." Binding="{Binding Hora}" Width="85"/>
-                            </DataGrid.Columns>
-                        </DataGrid>
-                    </GroupBox>
-
-                    <!-- Cuadro Ocupación Actual -->
-                    <GroupBox Grid.Column="1" Padding="10">
-                        <GroupBox.Header>
-                            <TextBlock Text="Ocupación Actual" FontWeight="Bold" FontSize="14"/>
-                        </GroupBox.Header>
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="*"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <Grid Grid.Row="0" Grid.Column="0" Width="115" Height="115" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <Ellipse Fill="#FFE0E0E0" Stroke="#FF333333" StrokeThickness="2"/>
-                                <Path Fill="#FF78909C" Stroke="#FF333333" StrokeThickness="2" Data="M 57.5,57.5 L 57.5,0 A 57.5,57.5 0 1 1 8.5,87.5 Z"/>
-                            </Grid>
-
-                            <StackPanel Grid.Row="0" Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                    <Rectangle Width="14" Height="14" Fill="#FF78909C" Stroke="#FF333333" Margin="0,0,8,0"/>
-                                    <TextBlock Text="- 60% Ocupado" FontSize="14" FontWeight="SemiBold"/>
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal">
-                                    <Rectangle Width="14" Height="14" Fill="#FFE0E0E0" Stroke="#FF333333" Margin="0,0,8,0"/>
-                                    <TextBlock Text="- 40% Libres" FontSize="14" FontWeight="SemiBold"/>
-                                </StackPanel>
-                            </StackPanel>
-
-                            <Button Grid.Row="1" Grid.Column="1" Content="Ir a Alojamientos..." Height="34" Margin="10,5,10,0"
-                                    Background="White" BorderBrush="#FF333333" BorderThickness="1.5" FontWeight="Bold"
-                                    Click="MenuInicio_Alojamientos_Click"/>
-                        </Grid>
-                    </GroupBox>
-                </Grid>
-
-                <!-- Fila inferior: Actividades Programadas (Hoy) -->
-                <GroupBox Grid.Row="2" Padding="10">
-                    <GroupBox.Header>
-                        <TextBlock Text="Actividades Programadas (Hoy)" FontWeight="Bold" FontSize="14"/>
-                    </GroupBox.Header>
-                    <DataGrid x:Name="dgResumenActividades" AutoGenerateColumns="False" IsReadOnly="True"
-                              AlternatingRowBackground="#FFF2F2F2" GridLinesVisibility="Vertical" FontSize="13">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="Hora" Binding="{Binding Hora}" Width="75"/>
-                            <DataGridTextColumn Header="Actividad" Binding="{Binding Actividad}" Width="*"/>
-                            <DataGridTextColumn Header="Público" Binding="{Binding Publico}" Width="90"/>
-                            <DataGridTextColumn Header="Monitor" Binding="{Binding Monitor}" Width="115"/>
-                            <DataGridTextColumn Header="Plazas" Binding="{Binding Plazas}" Width="105"/>
-                            <DataGridTextColumn Header="Lugar" Binding="{Binding Lugar}" Width="130"/>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </GroupBox>
-            </Grid>
-        </Grid>
-
-        <!-- ================= VISTA 2: PANEL DE GESTIÓN CON LAS 4 PESTAÑAS ================= -->
-        <TabControl x:Name="tcPestanas" Grid.Row="1" Margin="10" FontSize="13" Visibility="Collapsed">
-
-            <!-- PESTAÑA 1: ALOJAMIENTOS (Índice 0) -->
+            <!-- PESTAÑA 1: ALOJAMIENTOS -->
             <TabItem Header="1. Alojamientos">
                 <Grid Background="White">
                     <TextBlock Text="Pendiente de montar: Parcelas y Cabañas / Bungalows" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="Gray"/>
                 </Grid>
             </TabItem>
 
-            <!-- PESTAÑA 2: RESERVAS Y ESTANCIAS (Índice 1 - COMPLETA) -->
+            <!-- PESTAÑA 2: RESERVAS Y ESTANCIAS -->
             <TabItem Header="2. Reservas y Estancias">
                 <Grid Background="White" Margin="10">
                     <Grid.ColumnDefinitions>
@@ -176,7 +67,6 @@
                         <ColumnDefinition Width="55*"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- PANEL IZQUIERDO: Listado de Reservas y Estancias -->
                     <GroupBox Grid.Column="0" Margin="0,0,10,0" Padding="8">
                         <GroupBox.Header>
                             <TextBlock Text="Listado de Reservas y Estancias" FontWeight="Bold"/>
@@ -188,7 +78,6 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                            <!-- Buscador y Filtro por Estado -->
                             <Grid Grid.Row="0" Margin="0,5,0,10">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -207,7 +96,6 @@
                                 </ComboBox>
                             </Grid>
 
-                            <!-- Tabla de Reservas -->
                             <DataGrid x:Name="dgReservas" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True"
                                       SelectionMode="Single" AlternatingRowBackground="#FFF2F2F2" GridLinesVisibility="Vertical"
                                       SelectionChanged="dgReservas_SelectionChanged">
@@ -220,7 +108,6 @@
                                 </DataGrid.Columns>
                             </DataGrid>
 
-                            <!-- Botones inferiores izquierda -->
                             <DockPanel Grid.Row="2" LastChildFill="False" Margin="0,10,0,0">
                                 <Button x:Name="btnNuevaReserva" DockPanel.Dock="Left" Content="➕ Nueva Reserva"
                                         Padding="12,7" Background="White" BorderBrush="#FF666666" BorderThickness="1.2"
@@ -232,7 +119,6 @@
                         </Grid>
                     </GroupBox>
 
-                    <!-- PANEL DERECHO: Detalle de Reserva / Estancia -->
                     <GroupBox x:Name="gbFichaReserva" Grid.Column="1" Header="Detalle de Reserva Seleccionada" Padding="10">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -242,7 +128,6 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                            <!-- Subgrupo 1: Datos del Titular -->
                             <GroupBox Grid.Row="0" Margin="0,0,0,8" Padding="8">
                                 <GroupBox.Header>
                                     <TextBlock Text="Datos del Cliente / Titular" FontWeight="Bold"/>
@@ -271,7 +156,6 @@
                                 </Grid>
                             </GroupBox>
 
-                            <!-- Subgrupo 2: Datos de la Estancia y Alojamiento -->
                             <GroupBox Grid.Row="1" Margin="0,0,0,8" Padding="8">
                                 <GroupBox.Header>
                                     <TextBlock Text="Alojamiento y Fechas de Estancia" FontWeight="Bold"/>
@@ -287,7 +171,6 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
 
-                                    <!-- Fila 1 -->
                                     <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,10,8">
                                         <TextBlock Text="Alojamiento Asignado *" FontWeight="SemiBold" Margin="0,0,0,3"/>
                                         <ComboBox x:Name="cbResAlojamiento" Height="28" IsEditable="True">
@@ -310,7 +193,6 @@
                                         <DatePicker x:Name="dpResSalida" Height="28" VerticalContentAlignment="Center"/>
                                     </StackPanel>
 
-                                    <!-- Fila 2 -->
                                     <Grid Grid.Row="1" Grid.Column="0" Margin="0,0,10,0">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
@@ -343,7 +225,6 @@
                                 </Grid>
                             </GroupBox>
 
-                            <!-- Subgrupo 3: Observaciones / Peticiones -->
                             <GroupBox Grid.Row="2" Margin="0,0,0,10" Padding="8">
                                 <GroupBox.Header>
                                     <TextBlock Text="Observaciones y Peticiones Especiales" FontWeight="Bold"/>
@@ -351,13 +232,17 @@
                                 <TextBox x:Name="txtResObservaciones" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Padding="5"/>
                             </GroupBox>
 
-                            <!-- Botones inferiores derecha -->
                             <DockPanel Grid.Row="3" LastChildFill="False">
                                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Button x:Name="btnCheckInOut" Content="✅ Registrar Check-in" Padding="10,7" Margin="0,0,10,0"
+                                    <Button x:Name="btnCheckInOut" Content="✅ Registrar Check-in" Padding="10,7" Margin="0,0,12,0"
                                             Background="#FFE8F5E9" BorderBrush="#FF2E7D32" BorderThickness="1.2"
                                             FontWeight="SemiBold" Click="btnCheckInOut_Click"/>
-                                    <TextBlock Text="* Obligatorios" FontSize="11" Foreground="#FF666666" VerticalAlignment="Center"/>
+
+                                    <Border Width="24" Height="24" CornerRadius="12" BorderBrush="#FF333333" BorderThickness="1.5"
+                                            Background="White" Cursor="Help" ToolTipService.InitialShowDelay="0"
+                                            ToolTip="Los campos con * son obligatorios">
+                                        <TextBlock Text="?" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
                                 </StackPanel>
 
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
@@ -374,7 +259,7 @@
                 </Grid>
             </TabItem>
 
-            <!-- PESTAÑA 3: EMPLEADOS (Índice 2) -->
+            <!-- PESTAÑA 3: EMPLEADOS -->
             <TabItem Header="3. Empleados">
                 <Grid Background="White" Margin="10">
                     <Grid.ColumnDefinitions>
@@ -382,7 +267,6 @@
                         <ColumnDefinition Width="58*"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- PANEL IZQUIERDO -->
                     <GroupBox Grid.Column="0" Margin="0,0,10,0" Padding="8">
                         <GroupBox.Header>
                             <TextBlock Text="Catálogo de guías y monitores" FontWeight="Bold"/>
@@ -432,7 +316,6 @@
                         </Grid>
                     </GroupBox>
 
-                    <!-- PANEL DERECHO -->
                     <GroupBox x:Name="gbFichaEmpleado" Grid.Column="1" Header="Ficha de Empleado Seleccionado" Padding="10">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -524,7 +407,12 @@
                             </GroupBox>
 
                             <DockPanel Grid.Row="3" LastChildFill="False">
-                                <TextBlock DockPanel.Dock="Left" Text="* Campos obligatorios" FontSize="11" Foreground="#FF666666" VerticalAlignment="Center"/>
+                                <Border DockPanel.Dock="Left" Width="24" Height="24" CornerRadius="12" BorderBrush="#FF333333" BorderThickness="1.5"
+                                        Background="White" VerticalAlignment="Center" Cursor="Help" ToolTipService.InitialShowDelay="0"
+                                        ToolTip="Los campos con * son obligatorios">
+                                    <TextBlock Text="?" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                     <Button x:Name="btnDescartarEmpleado" Content="Descartar" Padding="14,7" Margin="0,0,10,0"
                                             Background="White" BorderBrush="#FF666666" BorderThickness="1.2"
@@ -539,10 +427,202 @@
                 </Grid>
             </TabItem>
 
-            <!-- PESTAÑA 4: ACTIVIDADES DE VERANO (Índice 3) -->
+            <!-- PESTAÑA 4: ACTIVIDADES DE VERANO -->
             <TabItem Header="4. Actividades de Verano">
-                <Grid Background="White">
-                    <TextBlock Text="Pendiente de montar: Actividades de Verano" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="Gray"/>
+                <Grid Background="White" Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="42*"/>
+                        <ColumnDefinition Width="58*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- PANEL IZQUIERDO: Catálogo de actividades -->
+                    <GroupBox Grid.Column="0" Margin="0,0,10,0" Padding="8">
+                        <GroupBox.Header>
+                            <TextBlock Text="Catálogo de actividades" FontWeight="Bold"/>
+                        </GroupBox.Header>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Buscador y Filtro por Público -->
+                            <Grid Grid.Row="0" Margin="0,5,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="140"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="txtBuscarActividad" Grid.Column="0" Height="30" VerticalContentAlignment="Center"
+                                         Padding="8,0" Margin="0,0,8,0" ToolTip="Buscar por actividad, lugar o ID"
+                                         TextChanged="FiltroActividades_Changed"/>
+                                <ComboBox x:Name="cbFiltroPublicoActividad" Grid.Column="1" Height="30"
+                                          SelectedIndex="0" SelectionChanged="FiltroActividades_Changed">
+                                    <ComboBoxItem Content="Público: Todos"/>
+                                    <ComboBoxItem Content="Todos"/>
+                                    <ComboBoxItem Content="Adultos"/>
+                                    <ComboBoxItem Content="Niños"/>
+                                </ComboBox>
+                            </Grid>
+
+                            <!-- Tabla de Actividades -->
+                            <DataGrid x:Name="dgActividades" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True"
+                                      SelectionMode="Single" AlternatingRowBackground="#FFF2F2F2" GridLinesVisibility="Vertical"
+                                      SelectionChanged="dgActividades_SelectionChanged">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="55"/>
+                                    <DataGridTextColumn Header="Actividad" Binding="{Binding Nombre}" Width="*"/>
+                                    <DataGridTextColumn Header="Público" Binding="{Binding Publico}" Width="75"/>
+                                    <DataGridTextColumn Header="Lugar" Binding="{Binding Ubicacion}" Width="110"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <!-- Botones inferiores izquierda -->
+                            <DockPanel Grid.Row="2" LastChildFill="False" Margin="0,10,0,0">
+                                <Button x:Name="btnNuevaActividad" DockPanel.Dock="Left" Content="➕ Nueva Actividad"
+                                        Padding="12,7" Background="White" BorderBrush="#FF666666" BorderThickness="1.2"
+                                        Click="btnNuevaActividad_Click"/>
+                                <Button x:Name="btnEliminarActividad" DockPanel.Dock="Right" Content="🗑️ Eliminar"
+                                        Padding="12,7" Background="#FFE57373" BorderBrush="#FFB71C1C" BorderThickness="1.2"
+                                        Click="btnEliminarActividad_Click"/>
+                            </DockPanel>
+                        </Grid>
+                    </GroupBox>
+
+                    <!-- PANEL DERECHO: Ficha de actividad seleccionada -->
+                    <GroupBox x:Name="gbFichaActividad" Grid.Column="1" Header="Ficha de actividad seleccionada" Padding="10">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Subgrupo 1: Datos Generales -->
+                            <GroupBox Grid.Row="0" Margin="0,0,0,8" Padding="8">
+                                <GroupBox.Header>
+                                    <TextBlock Text="Datos Generales" FontWeight="Bold"/>
+                                </GroupBox.Header>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.5*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="1.3*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                        <TextBlock Text="Nombre actividad *" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                                        <TextBox x:Name="txtActNombre" Height="28" VerticalContentAlignment="Center" Padding="5,0"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                                        <TextBlock Text="Destinatarios *" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                                        <ComboBox x:Name="cbActPublico" Height="28" SelectedIndex="0">
+                                            <ComboBoxItem Content="Todos"/>
+                                            <ComboBoxItem Content="Adultos"/>
+                                            <ComboBoxItem Content="Niños"/>
+                                        </ComboBox>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Monitor asignado" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                                        <ComboBox x:Name="cbActMonitor" Height="28" IsEditable="True">
+                                            <ComboBoxItem Content="E-01 Laura Martínez"/>
+                                            <ComboBoxItem Content="E-02 Carlos Ruiz"/>
+                                            <ComboBoxItem Content="E-03 Ana García"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Grid>
+                            </GroupBox>
+
+                            <!-- Subgrupo 2: Horarios, Cupos y Tarifas -->
+                            <GroupBox Grid.Row="1" Margin="0,0,0,8" Padding="8">
+                                <GroupBox.Header>
+                                    <TextBlock Text="Horarios, Cupos y Tarifas" FontWeight="Bold"/>
+                                </GroupBox.Header>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.1*"/>
+                                        <ColumnDefinition Width="1.2*"/>
+                                        <ColumnDefinition Width="0.7*"/>
+                                        <ColumnDefinition Width="0.7*"/>
+                                        <ColumnDefinition Width="0.9*"/>
+                                        <ColumnDefinition Width="0.9*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                        <TextBlock Text="Horario *" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                                        <TextBox x:Name="txtActHorario" Height="28" VerticalContentAlignment="Center" Padding="5,0"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                                        <TextBlock Text="Ubicación / Área" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                                        <TextBox x:Name="txtActUbicacion" Height="28" VerticalContentAlignment="Center" Padding="5,0"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2" Margin="0,0,8,0">
+                                        <TextBlock Text="Cupo Mín." FontWeight="SemiBold" Margin="0,0,0,3"/>
+                                        <TextBox x:Name="txtActCupoMin" Height="28" VerticalContentAlignment="Center" Padding="5,0" Text="5"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="3" Margin="0,0,8,0">
+                                        <TextBlock Text="Cupo Máx." FontWeight="SemiBold" Margin="0,0,0,3"/>
+                                        <TextBox x:Name="txtActCupoMax" Height="28" VerticalContentAlignment="Center" Padding="5,0" Text="20"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="4" Margin="0,0,8,0">
+                                        <TextBlock Text="Precio/hora (€)" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                                        <TextBox x:Name="txtActPrecioHora" Height="28" VerticalContentAlignment="Center" Padding="5,0" Text="0.00"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="5">
+                                        <TextBlock Text="Precio/mes (€)" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                                        <TextBox x:Name="txtActPrecioMes" Height="28" VerticalContentAlignment="Center" Padding="5,0" Text="0.00"/>
+                                    </StackPanel>
+                                </Grid>
+                            </GroupBox>
+
+                            <!-- Subgrupo 3: Detalles Técnicos -->
+                            <GroupBox Grid.Row="2" Margin="0,0,0,10" Padding="8">
+                                <GroupBox.Header>
+                                    <TextBlock Text="Detalles Técnicos" FontWeight="Bold"/>
+                                </GroupBox.Header>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <DockPanel Grid.Column="0" Margin="0,0,8,0">
+                                        <TextBlock DockPanel.Dock="Top" Text="Descripción actividad" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                                        <TextBox x:Name="txtActDescripcion" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Padding="5"/>
+                                    </DockPanel>
+                                    <DockPanel Grid.Column="1" Margin="8,0,0,0">
+                                        <TextBlock DockPanel.Dock="Top" Text="Materiales necesarios" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                                        <TextBox x:Name="txtActMateriales" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Padding="5"/>
+                                    </DockPanel>
+                                </Grid>
+                            </GroupBox>
+
+                            <!-- Botones inferiores derecha + icono ? -->
+                            <DockPanel Grid.Row="3" LastChildFill="False">
+                                <Border DockPanel.Dock="Left" Width="24" Height="24" CornerRadius="12" BorderBrush="#FF333333" BorderThickness="1.5"
+                                        Background="White" VerticalAlignment="Center" Cursor="Help" ToolTipService.InitialShowDelay="0"
+                                        ToolTip="Los campos con * son obligatorios">
+                                    <TextBlock Text="?" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button x:Name="btnDescartarActividad" Content="Descartar" Padding="14,7" Margin="0,0,10,0"
+                                            Background="White" BorderBrush="#FF666666" BorderThickness="1.2"
+                                            Click="btnDescartarActividad_Click"/>
+                                    <Button x:Name="btnGuardarActividad" Content="💾 Guardar Cambios" Padding="14,7"
+                                            Background="#FFB0BEC5" BorderBrush="#FF455A64" BorderThickness="1.2"
+                                            Click="btnGuardarActividad_Click"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Grid>
+                    </GroupBox>
                 </Grid>
             </TabItem>
 

@@ -13,6 +13,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="Datos\Actividades.txt">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="Datos\Empleados.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

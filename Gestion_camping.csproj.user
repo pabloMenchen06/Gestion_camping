@@ -2,7 +2,10 @@
 <Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup />
   <ItemGroup>
-    <Compile Update="Ventana_principal.xaml.cs">
+    <Compile Update="Ventana_gestion.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Ventana_inicio.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
   </ItemGroup>
