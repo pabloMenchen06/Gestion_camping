@@ -10,7 +10,6 @@
         public string Formacion { get; set; }
         public string Restricciones { get; set; }
 
-        // Propiedad auxiliar para mostrar Nombre + Apellidos juntos en la tabla
         public string NombreCompleto {
             get { return Nombre + " " + Apellidos; }
         }

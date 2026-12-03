@@ -5,8 +5,4 @@ bin/
 obj/
 
 # Archivos a ignorar
-App.xaml
-App.xaml.cs
-AssemblyInfo.cs
-Gestion_camping.csproj
 Gestion_camping.csproj.user

@@ -6,7 +6,7 @@ namespace Gestion_camping.Dominio {
         public string ClienteNombre { get; set; }
         public string ClienteDni { get; set; }
         public string ClienteTelefono { get; set; }
-        public string Alojamiento { get; set; }      // Ej: "Parcela A12", "Bungalow 3"
+        public string Alojamiento { get; set; }      // "Parcela A12", "Bungalow 3"
         public DateTime FechaEntrada { get; set; }
         public DateTime FechaSalida { get; set; }
         public int Adultos { get; set; }
@@ -15,7 +15,6 @@ namespace Gestion_camping.Dominio {
         public double ImporteTotal { get; set; }
         public string Observaciones { get; set; }
 
-        // Propiedad auxiliar para mostrar las fechas formateadas en la tabla
         public string RangoFechas {
             get { return FechaEntrada.ToString("dd/MM/yyyy") + " - " + FechaSalida.ToString("dd/MM/yyyy"); }
         }
