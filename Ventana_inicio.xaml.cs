@@ -53,7 +53,7 @@ namespace Gestion_camping {
 
         private void btnSalir_Click(object sender, RoutedEventArgs e) {
             if (MessageBox.Show("¿Seguro que deseas cerrar sesión?", "Salir", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes) {
-                MainWindow login = new MainWindow();
+                Pantalla_login login = new Pantalla_login();
                 login.Show();
                 this.Close();
             }
